@@ -53,6 +53,7 @@
       <section class="grid-two">
         <article class="card">
           <h3>Search + Filters</h3>
+          <p class="muted">Filters are strict (AND). If too many are filled, results can become zero.</p>
           <form method="get" class="form-grid single">
             <div class="field"><label>Search</label><input name="search" value="{{ filters.search }}" placeholder="title contains..." /></div>
             <div class="field"><label>Language</label><input name="language" value="{{ filters.language }}" /></div>
@@ -70,6 +71,7 @@
             <div class="field"><label>Preferred genres (cold start)</label><input name="preferred_genres" value="{{ filters.preferred_genres }}" /></div>
             <div class="field check"><label><input type="checkbox" name="family_safe" value="1" {% if filters.family_safe %}checked{% endif %} /> Family safe only</label></div>
             <button type="submit">Apply Filters</button>
+            <a class="chip" href="{{ url_for('index') }}">Clear Filters</a>
           </form>
 
           {% if is_cold_start %}

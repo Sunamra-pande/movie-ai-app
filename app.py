@@ -151,6 +151,7 @@ def index():
         "single_user": "Need more users in dataset.",
         "no_similar_users": "No similar users found yet.",
         "no_unseen_movies": "No unseen movies available for your current filters.",
+        "rewatch": "No new match found with current filters. Showing your best rewatch options.",
         "ok": "",
     }
 

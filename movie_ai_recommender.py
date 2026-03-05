@@ -507,6 +507,37 @@ def cold_start_recommendations(user_id: int, filters: Optional[Dict], top_n: int
     return ranked[:top_n]
 
 
+def rewatch_recommendations(user_id: int, filters: Optional[Dict], top_n: int = 5) -> List[Dict]:
+    filters = filters or {}
+    user_movies = get_user_movies(user_id)
+    ranked = []
+
+    for m in user_movies:
+        movie = {
+            "title": m["title"],
+            "year": m.get("year"),
+            "language": m.get("language"),
+            "runtime_min": m.get("runtime_min"),
+            "family_safe": m.get("family_safe", 0),
+            "mood": m.get("mood"),
+            "genres": m.get("genres", []),
+        }
+        if not _passes_filters(movie, filters):
+            continue
+
+        ranked.append(
+            {
+                "movie_id": m["movie_id"],
+                "title": m["title"],
+                "score": float(m["rating"]),
+                "explanation": "no unseen match found; suggested from your own high-rated movies",
+            }
+        )
+
+    ranked.sort(key=lambda x: x["score"], reverse=True)
+    return ranked[:top_n]
+
+
 def recommend_hybrid(user_id: int, top_n: int = 5, filters: Optional[Dict] = None) -> Tuple[List[Dict], str]:
     filters = filters or {}
     ratings_by_user, movies = _build_rating_matrix()
@@ -531,7 +562,14 @@ def recommend_hybrid(user_id: int, top_n: int = 5, filters: Optional[Dict] = Non
 
     if not sims:
         recs = cold_start_recommendations(user_id, filters, top_n)
-        return (recs, "cold_start") if recs else ([], "no_similar_users")
+        if recs:
+            return recs, "cold_start"
+
+        rewatch = rewatch_recommendations(user_id, filters, top_n)
+        if rewatch:
+            return rewatch, "rewatch"
+
+        return [], "no_similar_users"
 
     popularity = _popularity_scores(ratings_by_user)
     collab_scores: Dict[int, float] = defaultdict(float)
@@ -577,7 +615,14 @@ def recommend_hybrid(user_id: int, top_n: int = 5, filters: Optional[Dict] = Non
         return ranked[:top_n], "ok"
 
     recs = cold_start_recommendations(user_id, filters, top_n)
-    return (recs, "cold_start") if recs else ([], "no_unseen_movies")
+    if recs:
+        return recs, "cold_start"
+
+    rewatch = rewatch_recommendations(user_id, filters, top_n)
+    if rewatch:
+        return rewatch, "rewatch"
+
+    return [], "no_unseen_movies"
 
 
 def evaluate_model(k: int = 5, seed: int = 42) -> Dict[str, float]:
@@ -672,6 +717,23 @@ def admin_metrics() -> Dict:
         if low_data:
             issues.append(f"{len(low_data)} users have fewer than 2 ratings (weak ML quality)")
 
+        user_stats_rows = s.execute(
+            text(
+                """
+                SELECT
+                    u.username,
+                    COUNT(r.movie_id) AS ratings_count,
+                    COALESCE(AVG(r.rating), 0) AS avg_rating,
+                    MAX(r.updated_at) AS last_activity
+                FROM app_users u
+                LEFT JOIN app_user_ratings r ON r.user_id = u.id
+                WHERE u.role = 'user'
+                GROUP BY u.id, u.username
+                ORDER BY ratings_count DESC, u.username ASC
+                """
+            )
+        ).mappings().all()
+
     ev = evaluate_model(k=5)
     return {
         "users": int(users),
@@ -680,6 +742,15 @@ def admin_metrics() -> Dict:
         "issues": issues,
         "evaluated_users": int(ev["evaluated_users"]),
         "hit_rate_at_5": ev["hit_rate_at_k"],
+        "user_stats": [
+            {
+                "username": r["username"],
+                "ratings_count": int(r["ratings_count"] or 0),
+                "avg_rating": float(r["avg_rating"] or 0.0),
+                "last_activity": str(r["last_activity"] or "-"),
+            }
+            for r in user_stats_rows
+        ],
     }
 
 

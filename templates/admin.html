@@ -42,6 +42,35 @@
           {% endfor %}
         </ul>
       </section>
+
+
+      <section class="card">
+        <h3>Users Activity</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Ratings</th>
+                <th>Avg Rating</th>
+                <th>Last Activity</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for u in metrics.user_stats %}
+                <tr>
+                  <td>{{ u.username }}</td>
+                  <td>{{ u.ratings_count }}</td>
+                  <td>{{ '%.2f'|format(u.avg_rating) }}</td>
+                  <td>{{ u.last_activity }}</td>
+                </tr>
+              {% else %}
+                <tr><td colspan="4">No users yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </main>
   </body>
 </html>
