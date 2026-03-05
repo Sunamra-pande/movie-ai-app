@@ -1,0 +1,117 @@
+{
+  "users": {
+    "sonu": {
+      "movies": [
+        {
+          "title": "ironman",
+          "genres": [
+            "sci-fi"
+          ],
+          "rating": 5.0
+        },
+        {
+          "title": "ddlg",
+          "genres": [
+            "romance"
+          ],
+          "rating": 5.0
+        },
+        {
+          "title": "ddlg",
+          "genres": [
+            "sci-fi"
+          ],
+          "rating": 5.0
+        }
+      ]
+    },
+    "banty": {
+      "movies": [
+        {
+          "title": "stree",
+          "genres": [
+            "horror"
+          ],
+          "rating": 5.0
+        },
+        {
+          "title": "ironman",
+          "genres": [
+            "sci-fi"
+          ],
+          "rating": 5.0
+        }
+      ]
+    },
+    "bappa": {
+      "movies": [
+        {
+          "title": "ironman",
+          "genres": [
+            "sci-fi"
+          ],
+          "rating": 4.0
+        },
+        {
+          "title": "ddlg",
+          "genres": [
+            "romance"
+          ],
+          "rating": 4.0
+        },
+        {
+          "title": "stree",
+          "genres": [
+            "horror"
+          ],
+          "rating": 3.0
+        }
+      ]
+    },
+    "done": {
+      "movies": [
+        {
+          "title": "ttml",
+          "genres": [
+            "action"
+          ],
+          "rating": 5.0
+        }
+      ]
+    },
+    "webtestuser": {
+      "movies": [
+        {
+          "title": "Avatar",
+          "genres": [
+            "sci-fi",
+            "adventure"
+          ],
+          "rating": 4.5
+        }
+      ]
+    },
+    "shreya": {
+      "movies": [
+        {
+          "title": "spiderman",
+          "genres": [
+            "action"
+          ],
+          "rating": 5.0
+        }
+      ]
+    },
+    "tom": {
+      "movies": [
+        {
+          "title": "thor",
+          "genres": [
+            "sci-fi"
+          ],
+          "rating": 5.0
+        }
+      ]
+    }
+  }
+}
